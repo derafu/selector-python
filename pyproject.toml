@@ -1,0 +1,117 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "derafu-selector"
+version = "1.0.0"
+description = "Lectura y escritura en diccionarios mediante selectores (rutas, IF, JSONPath y JMESPath)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+  "jmespath>=1.0.1", # consultas "jmespath:"
+  "jsonpath>=0.82.2", # consultas "$."
+]
+
+[dependency-groups]
+# Herramientas de desarrollo (lint, tipos y pruebas):
+# `pip install --group dev`
+dev = [
+  # mismas versiones que usan los proyectos, para probar la librería con
+  # ellas
+  "jmespath==1.0.1",
+  "jsonpath==0.82.2",
+  "mypy==2.4.0",
+  "pyright==1.1.414",
+  "pytest==9.2.0",
+  "ruff==0.16.3",
+  "types-jmespath==1.1.0.20260724",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+derafu_selector = ["py.typed"]
+
+[tool.ruff]
+include = ["**/*.py", "**/*.pyi"]
+exclude = [".git", "__pycache__", "build", "dist", "venv"]
+line-length = 79
+target-version = "py314"
+respect-gitignore = true
+fix = false
+
+[tool.ruff.lint]
+select = [
+  "D",    # pydocstyle: docstrings
+  "F",    # Pyflakes: errores de código
+  "E",    # pycodestyle: estilo
+  "W",    # pycodestyle: advertencias
+  "I",    # isort: orden de imports
+  "UP",   # pyupgrade: sintaxis moderna
+  "N",    # pep8-naming: nombres
+  "B",    # bugbear: patrones de bugs comunes
+  "A",    # flake8-builtins: no ocultar nombres de builtins ni de la stdlib
+  "C90",  # mccabe: complejidad
+  "ANN",  # flake8-annotations: anotaciones de tipos
+  "ARG",  # argumentos sin uso
+  "DTZ",  # fechas con zona horaria
+  "TRY",  # tryceratops: manejo de excepciones
+  "SLF",  # acceso a miembros privados
+  "ERA",  # código comentado
+  "PL",   # pylint
+  "PT",   # estilo de pytest
+  "SIM",  # simplificaciones
+  "RET",  # returns
+  "C4",   # comprehensions
+  "PTH",  # pathlib en vez de os.path
+  "PIE",  # misceláneos
+  "RSE",  # raise
+  "PERF", # rendimiento
+  "FURB", # refurb: idioms modernos
+  "PGH",  # pygrep-hooks (prohíbe ignores genéricos)
+  "RUF",  # reglas propias de Ruff
+]
+ignore = [
+  # Estilo de docstrings: Ruff no puede exigir las dos reglas de cada par.
+  # - D203 (línea en blanco antes del docstring de una clase) choca con
+  #   `ruff format`, que quita esa línea: se usa su opuesta, D211.
+  # - D212 se descarta a favor de D213 (resumen en la segunda línea), el
+  #   estilo de los docstrings de la librería.
+  "D203",
+  "D212",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 25
+
+[tool.ruff.lint.pylint]
+max-args = 10
+max-branches = 25
+max-statements = 60
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src", "tests"]
+# descripción de tipos propia para jsonpath, que no trae tipos
+mypy_path = "typings"
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["**/__pycache__", "build", "dist", "venv"]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+# descripción de tipos propia para jsonpath (stubPath por defecto: typings)
+venvPath = "."
+venv = "venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
