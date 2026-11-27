@@ -1,8 +1,8 @@
 """
-Lectura y escritura en diccionarios mediante selectores.
+Read and write dictionaries using selectors.
 
-Uso: ``from derafu_selector import selector``. La sintaxis de los selectores
-está en el docstring de ``derafu_selector.selector``.
+Usage: ``from derafu_selector import selector``. The selector syntax is
+described in the docstring of ``derafu_selector.selector``.
 """
 
 from derafu_selector.selector import (

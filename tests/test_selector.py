@@ -1,4 +1,4 @@
-"""Pruebas de ``selector``."""
+"""Tests for ``selector``."""
 
 import copy
 
@@ -43,7 +43,7 @@ DATOS: dict[str, object] = {
 }
 
 LECTURAS: dict[str, object] = {
-    # sin OR
+    # without OR
     'zero': 0,
     'k_simple': 'v_simple',
     'k_nested1.k_nested2': 'v_nested',
@@ -73,7 +73,7 @@ LECTURAS: dict[str, object] = {
         '"Forma de pago: "(k_nested1.k_nested2)" / checkout_id: "'
         '(mixed_with_childs[key=20:child].value)'
     ): 'Forma de pago: v_nested / checkout_id: hijo',
-    # con OR
+    # with OR
     'k_empty||k_simple': 'v_simple',
     'k_empty||"cadena literal"': 'cadena literal',
     '"val: "(k_simple)||" y "(k_nested1.k_nested2)': 'val: v_simple',
@@ -87,7 +87,7 @@ LECTURAS: dict[str, object] = {
         'Valor: v_simple'
     ),
     '(k_simple_bad||"")||"Valor por defecto"': 'Valor por defecto',
-    # con IF ternario
+    # with ternary IF
     '((k_simple) = "v_simple" ? (k_nested1.k_nested2) : (array[1]))': (
         'v_nested'
     ),
@@ -112,18 +112,18 @@ LECTURAS: dict[str, object] = {
         '((k_empty||"cadena literal") = "cadena literal" ? ("String") : '
         '("Valor de k_empty"))'
     ): 'String',
-    # diccionarios anidados y listas de diccionarios
+    # nested dictionaries and lists of dictionaries
     'complex_dict.nested.key1': 'value1',
     'complex_dict.nested.key2': 2,
     'complex_dict.nested.key3[1]': 2,
     'complex_dict.list_of_dicts[0].item_key': 'item_value1',
     'complex_dict.list_of_dicts[1].item_key': 'item_value2',
-    # selectores inválidos
+    # invalid selectors
     'complex_dict.non_existent_key': None,
     'complex_dict.': None,
     'complex_dict..nested': None,
     'complex_dict.invalid..key': None,
-    # tipos de datos
+    # data types
     'numeric_value': 42,
     'empty_string': '',
     'bool_value': True,
@@ -134,7 +134,7 @@ LECTURAS: dict[str, object] = {
     '"bool_value: "(bool_value)': 'bool_value: True',
     '"false_value: "(false_value)': 'false_value: False',
     '"null_value: "(null_value)': 'null_value: None',
-    # OR con valores vacíos
+    # OR with empty values
     'null_value||null_value': None,
     'empty_string||empty_string': None,
     'null_value||"NONE"': 'NONE',
@@ -221,12 +221,12 @@ LECTURAS: dict[str, object] = {
 
 @pytest.mark.parametrize(('selector_id', 'esperado'), LECTURAS.items())
 def test_lectura(selector_id: str, esperado: object) -> None:
-    """Cada selector entrega el valor esperado (en modo debug)."""
+    """Each selector returns the expected value (in debug mode)."""
     assert selector(DATOS, selector_id, debug=True) == esperado
 
 
 def test_selector_none() -> None:
-    """Sin selector se entrega None sin leer ni escribir."""
+    """Without a selector, None is returned without reading or writing."""
     datos: dict[str, object] = {}
     assert selector(datos, None) is None
     assert selector(datos, None, 'valor') is None
@@ -234,7 +234,7 @@ def test_selector_none() -> None:
 
 
 def test_escritura_crea_llaves_intermedias() -> None:
-    """Escribir en una ruta crea los diccionarios intermedios."""
+    """Writing to a path creates the intermediate dictionaries."""
     datos: dict[str, object] = {}
     assert selector(datos, 'new.key', 123, debug=True) is True
     assert selector(datos, 'new.key2', 'value', debug=True) is True
@@ -242,14 +242,14 @@ def test_escritura_crea_llaves_intermedias() -> None:
 
 
 def test_escritura_forzada_de_none() -> None:
-    """Con ``force_write`` se escribe None (sin él sería una lectura)."""
+    """With ``force_write`` None is written (without it, it is a read)."""
     datos: dict[str, object] = {'a': 1}
     assert selector(datos, 'a', None, force_write=True) is True
     assert datos == {'a': None}
 
 
 def test_escritura_sobre_valor_que_no_es_diccionario() -> None:
-    """No se puede escribir dentro de un valor que no es diccionario."""
+    """Writing inside a value that is not a dictionary is not possible."""
     datos: dict[str, object] = {'a': 'texto'}
     assert selector(copy.deepcopy(datos), 'a.b', 1) is False
     with pytest.raises(NoAsignableError):
@@ -259,21 +259,21 @@ def test_escritura_sobre_valor_que_no_es_diccionario() -> None:
 
 
 def test_lectura_de_algo_que_no_es_diccionario() -> None:
-    """Leer de algo que no es diccionario entrega None o lanza en debug."""
+    """Reading from a non-dictionary returns None, or raises in debug."""
     assert selector([1, 2], 'a') is None
     with pytest.raises(AttributeError):
         selector([1, 2], 'a', debug=True)
 
 
 def test_lista_dependiente_que_no_es_lista() -> None:
-    """Un selector dependiente sobre un valor no recorrible falla."""
+    """A dependent selector on a non-iterable value fails."""
     assert selector({'a': None}, 'a[b=1:c]') is None
     with pytest.raises(TypeError):
         selector({'a': None}, 'a[b=1:c]', debug=True)
 
 
 def test_if_con_operador_no_soportado() -> None:
-    """Un IF con operador no soportado o no aplicable entrega None."""
+    """An IF with an unsupported or inapplicable operator returns None."""
     assert selector(DATOS, '((k_simple) foo "x" ? ("a") : ("b"))') is None
     assert selector(DATOS, '((zero) length "1" ? ("a") : ("b"))') is None
     assert selector(DATOS, '((k_simple) is "algo" ? ("a") : ("b"))') is None
@@ -281,26 +281,26 @@ def test_if_con_operador_no_soportado() -> None:
 
 
 def test_if_is_not_none() -> None:
-    """El operador ``is`` reconoce ``not None``."""
+    """The ``is`` operator supports ``not None``."""
     resultado = selector(DATOS, '((zero) is "not None" ? ("sí") : ("no"))')
     assert resultado == 'sí'
 
 
 def test_selector_vacio_entrega_el_diccionario() -> None:
-    """Un selector vacío entre paréntesis entrega el diccionario completo."""
+    """An empty selector in parentheses returns the whole dictionary."""
     datos: dict[str, object] = {'a': 1}
     assert selector(datos, '()') is datos
 
 
 def test_jmespath_invalido() -> None:
-    """Una consulta JMESPath inválida entrega None (o lanza en debug)."""
+    """An invalid JMESPath query returns None (or raises in debug)."""
     assert selector(DATOS, 'jmespath:[') is None
     with pytest.raises(ValueError, match='Incomplete expression'):
         selector(DATOS, 'jmespath:[', debug=True)
 
 
 def test_lectura_sin_distinguir_mayusculas() -> None:
-    """La lectura sin mayúsculas encuentra la llave o entrega None."""
+    """The case-insensitive read finds the key or returns None."""
     datos = {'TeStKeY': 'TestValue'}
     assert dictionary_read_case_insensitive(datos, 'testkey') == 'TestValue'
     assert dictionary_read_case_insensitive(datos, 'unknown') is None
