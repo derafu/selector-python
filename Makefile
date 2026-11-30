@@ -1,4 +1,4 @@
-.PHONY: install-dev lint typecheck test check clean
+.PHONY: install-dev lint typecheck test check build docs clean
 
 # Python used to create the environment (3.14): `make PYTHON=python3.14`.
 PYTHON ?= python3
@@ -20,7 +20,6 @@ install-dev: $(VENV_READY)
 
 lint: $(VENV_READY)
 	$(VENV)/bin/ruff check .
-	$(VENV)/bin/ruff format --check .
 
 typecheck: $(VENV_READY)
 	$(VENV)/bin/mypy
@@ -31,6 +30,19 @@ test: $(VENV_READY)
 
 check: lint typecheck test
 
+# Builds the sdist and wheel in dist/ and checks them as PyPI would.
+build: $(VENV_READY)
+	rm -rf dist
+	$(VENV)/bin/python -m build
+	$(VENV)/bin/twine check --strict dist/*
+
+# Builds the HTML documentation in docs/_build/html from scratch (so no
+# cached or deleted page hides a problem); any warning (including unresolved
+# references) fails the build.
+docs: $(VENV_READY)
+	rm -rf docs/_build
+	$(VENV)/bin/sphinx-build -W --keep-going -n -b html docs docs/_build/html
+
 clean:
-	rm -rf .ruff_cache .mypy_cache .pytest_cache build dist src/*.egg-info
+	rm -rf .ruff_cache .mypy_cache .pytest_cache build dist src/*.egg-info docs/_build
 	find . -type d -name __pycache__ -not -path './$(VENV)/*' -exec rm -rf {} +

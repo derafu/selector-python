@@ -8,7 +8,7 @@ Requires Python 3.14.
 ## Installation
 
 ```sh
-pip install "derafu-selector @ git+https://github.com/derafu/selector-python.git"
+pip install derafu-selector
 ```
 
 ## Usage
@@ -25,7 +25,10 @@ selector(data, 'emisor.giro', 'Services')     # True: writes the value
 
 Without `value` it reads: it returns the value, or `None` if it could not be
 read. With `value` it writes: it returns `True` or `False`. With `debug=True`
-the exceptions are raised instead of returning `None` or `False`.
+the exceptions are raised instead of returning `None` or `False`, for example
+`NotADictionaryError` (an `AttributeError`) or `NotAssignableError` and
+`NotIterableError` (both `TypeError`). `force_write` and `debug` are
+keyword-only.
 
 ## Selectors
 
@@ -50,7 +53,9 @@ ignoring upper and lower case.
 
 ```sh
 make install-dev PYTHON=python3.14   # creates venv/ with the library and tools
-make check                           # ruff, formatting, mypy, pyright and pytest
+make check                           # ruff, mypy, pyright and pytest
+make build                           # builds dist/ and checks it with twine
+make docs                            # builds the Sphinx docs in docs/_build/html
 ```
 
 `typings/jsonpath.pyi` provides the type stubs for `jsonpath`, which ships
@@ -58,4 +63,4 @@ without them.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/derafu/selector-python/blob/main/LICENSE).

@@ -30,19 +30,21 @@ from jsonpath import jsonpath
 # -----------------------------------------------------------------------------
 
 
-class OperadorNoSoportadoError(ValueError):
+class UnsupportedOperatorError(ValueError):
+
     """Ternary IF operator that cannot be evaluated."""
 
-    def __init__(self, operador: str) -> None:
+    def __init__(self, operator_name: str) -> None:
         """
         Create the error with the given operator.
 
-        :param operador: Operator of the ternary IF.
+        :param operator_name: Operator of the ternary IF.
         """
-        super().__init__(f'Operador no soportado: {operador}')
+        super().__init__(f'Unsupported operator: {operator_name}')
 
 
-class NoEsDiccionarioError(AttributeError):
+class NotADictionaryError(AttributeError):
+
     """
     A key was read or created on a value that is not a dictionary.
 
@@ -50,47 +52,51 @@ class NoEsDiccionarioError(AttributeError):
     or ``.setdefault()`` on that value.
     """
 
-    def __init__(self, valor: object) -> None:
+    def __init__(self, value: object) -> None:
         """
         Create the error with the value that is not a dictionary.
 
-        :param valor: Value received.
+        :param value: Value received.
         """
-        super().__init__(f"'{type(valor).__name__}' no es un diccionario")
+        super().__init__(
+            f"'{type(value).__name__}' object is not a dictionary"
+        )
 
 
-class NoAsignableError(TypeError):
+class NotAssignableError(TypeError):
+
     """
     A key was assigned on a value that is not a dictionary.
 
     It is the ``TypeError`` previously raised when assigning on that value.
     """
 
-    def __init__(self, valor: object) -> None:
+    def __init__(self, value: object) -> None:
         """
         Create the error with the value that is not a dictionary.
 
-        :param valor: Value received.
+        :param value: Value received.
         """
         super().__init__(
-            f"'{type(valor).__name__}' no permite asignar una llave"
+            f"'{type(value).__name__}' object does not support key assignment"
         )
 
 
-class NoIterableError(TypeError):
+class NotIterableError(TypeError):
+
     """
     A list was expected and the value cannot be iterated.
 
     It is the ``TypeError`` previously raised when iterating that value.
     """
 
-    def __init__(self, valor: object) -> None:
+    def __init__(self, value: object) -> None:
         """
         Create the error with the value that cannot be iterated.
 
-        :param valor: Value received.
+        :param value: Value received.
         """
-        super().__init__(f"'{type(valor).__name__}' no se puede recorrer")
+        super().__init__(f"'{type(value).__name__}' object is not iterable")
 
 
 # -----------------------------------------------------------------------------
@@ -100,6 +106,7 @@ class NoIterableError(TypeError):
 
 @dataclass(frozen=True)
 class _Texto:
+
     """Literal (quoted) string of a selector."""
 
     value: str
@@ -107,6 +114,7 @@ class _Texto:
 
 @dataclass(frozen=True)
 class _Selector:
+
     """Selector in parentheses; ``tipo`` is ``if`` for a ternary IF."""
 
     selector_id: str
@@ -115,6 +123,7 @@ class _Selector:
 
 @dataclass(frozen=True)
 class _OperadorO:
+
     """``||`` operator between selector parts."""
 
 
@@ -202,10 +211,10 @@ def _get(diccionario: object, llave: str, defecto: object = None) -> object:
     :param llave: Key to read.
     :param defecto: Value returned if the key does not exist.
     :return: Value of the key or ``defecto``.
-    :raises NoEsDiccionarioError: If ``diccionario`` is not a dictionary.
+    :raises NotADictionaryError: If ``diccionario`` is not a dictionary.
     """
     if not _es_mapeo(diccionario):
-        raise NoEsDiccionarioError(diccionario)
+        raise NotADictionaryError(diccionario)
     return diccionario.get(llave, defecto)
 
 
@@ -233,6 +242,7 @@ def selector(
     dictionary: object,
     selector_id: str | None,
     value: object = None,
+    *,
     force_write: bool = False,
     debug: bool = False,
 ) -> object:
@@ -247,9 +257,9 @@ def selector(
     :param selector_id: Selector (see the module docstring). If None, None is
         returned and nothing is done.
     :param value: Value to write. If None, it reads.
-    :param force_write: Write even if ``value`` is None.
+    :param force_write: Write even if ``value`` is None (keyword-only).
     :param debug: Raise the exceptions instead of returning None (read) or
-        False (write).
+        False (write) (keyword-only).
     :return: When reading, the value read (of any type, as in a JSON). When
         writing, True if it was written and False if not.
     """
@@ -295,9 +305,9 @@ def _selector_write(
     :param dictionary: Dictionary to write to.
     :param selector_id: Path of keys separated by dots.
     :param value: Value to write.
-    :raises NoEsDiccionarioError: If an intermediate value is not a
+    :raises NotADictionaryError: If an intermediate value is not a
         dictionary.
-    :raises NoAsignableError: If the assignment target is not a dictionary.
+    :raises NotAssignableError: If the assignment target is not a dictionary.
     """
     parts = selector_id.split('.')
     n_parts = len(parts)
@@ -305,12 +315,12 @@ def _selector_write(
     for i, part in enumerate(parts):
         if i == n_parts - 1:
             if not _es_mapeo_modificable(destino):
-                raise NoAsignableError(destino)
+                raise NotAssignableError(destino)
             destino[part] = value
         else:
             # if the key does not exist, a new dictionary is created in it
             if not _es_mapeo_modificable(destino):
-                raise NoEsDiccionarioError(destino)
+                raise NotADictionaryError(destino)
             destino = destino.setdefault(part, {})
 
 
@@ -540,11 +550,11 @@ def _selector_read_dependent(
     :param dependent_key: Key read from the matching element.
     :param next_id: Rest of the selector.
     :return: Value read, or None if no element matches.
-    :raises NoIterableError: If the key does not hold a list.
+    :raises NotIterableError: If the key does not hold a list.
     """
     array_list = _get(dictionary, dictionary_key, [])
     if not _es_iterable(array_list):
-        raise NoIterableError(array_list)
+        raise NotIterableError(array_list)
     for element in array_list:
         if str(_get(element, required_key)) == str(required_value) and (
             _es_mapeo(element) and dependent_key in element
@@ -616,7 +626,7 @@ def _if_evaluate_condition(
     :param value_b: Value compared against.
     :return: Result of the condition.
     :rtype: bool
-    :raises OperadorNoSoportadoError: If the operator does not exist, or if
+    :raises UnsupportedOperatorError: If the operator does not exist, or if
         it cannot be applied to the value (``length`` on something that is
         neither a list nor a string, or ``is`` with something other than
         ``None`` or ``not None``).
@@ -639,7 +649,7 @@ def _if_evaluate_condition(
     if operador == 'is' and value_b in {'None', 'not None'}:
         return (value_a is None) == (value_b == 'None')
     # unsupported operator (or not applicable to the value)
-    raise OperadorNoSoportadoError(operador)
+    raise UnsupportedOperatorError(operador)
 
 
 def _selector_read_jsonpath(dictionary: object, query: str) -> object:

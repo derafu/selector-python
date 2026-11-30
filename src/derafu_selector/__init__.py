@@ -6,19 +6,19 @@ described in the docstring of ``derafu_selector.selector``.
 """
 
 from derafu_selector.selector import (
-    NoAsignableError,
-    NoEsDiccionarioError,
-    NoIterableError,
-    OperadorNoSoportadoError,
+    NotADictionaryError,
+    NotAssignableError,
+    NotIterableError,
+    UnsupportedOperatorError,
     dictionary_read_case_insensitive,
     selector,
 )
 
 __all__ = [
-    'NoAsignableError',
-    'NoEsDiccionarioError',
-    'NoIterableError',
-    'OperadorNoSoportadoError',
+    'NotADictionaryError',
+    'NotAssignableError',
+    'NotIterableError',
+    'UnsupportedOperatorError',
     'dictionary_read_case_insensitive',
     'selector',
 ]

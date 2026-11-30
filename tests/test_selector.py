@@ -1,12 +1,13 @@
 """Tests for ``selector``."""
 
 import copy
+import inspect
 
 import pytest
 
 from derafu_selector import (
-    NoAsignableError,
-    NoEsDiccionarioError,
+    NotADictionaryError,
+    NotAssignableError,
     dictionary_read_case_insensitive,
     selector,
 )
@@ -225,6 +226,13 @@ def test_lectura(selector_id: str, esperado: object) -> None:
     assert selector(DATOS, selector_id, debug=True) == esperado
 
 
+def test_flags_are_keyword_only() -> None:
+    """``force_write`` and ``debug`` can only be passed by name."""
+    parameters = inspect.signature(selector).parameters
+    for name in ('force_write', 'debug'):
+        assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
+
+
 def test_selector_none() -> None:
     """Without a selector, None is returned without reading or writing."""
     datos: dict[str, object] = {}
@@ -252,9 +260,9 @@ def test_escritura_sobre_valor_que_no_es_diccionario() -> None:
     """Writing inside a value that is not a dictionary is not possible."""
     datos: dict[str, object] = {'a': 'texto'}
     assert selector(copy.deepcopy(datos), 'a.b', 1) is False
-    with pytest.raises(NoAsignableError):
+    with pytest.raises(NotAssignableError):
         selector(copy.deepcopy(datos), 'a.b', 1, debug=True)
-    with pytest.raises(NoEsDiccionarioError):
+    with pytest.raises(NotADictionaryError):
         selector(copy.deepcopy(datos), 'a.b.c', 1, debug=True)
 
 

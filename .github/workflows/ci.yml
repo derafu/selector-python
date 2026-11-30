@@ -29,3 +29,6 @@ jobs:
 
       - name: Run ruff, mypy, pyright and pytest
         run: make check
+
+      - name: Build the documentation (warnings are errors)
+        run: make docs

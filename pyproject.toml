@@ -10,22 +10,49 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
+authors = [{ name = "Derafu" }]
+keywords = ["dictionary", "selector", "jsonpath", "jmespath", "json"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Text Processing",
+  "Typing :: Typed",
+]
 dependencies = [
   "jmespath>=1.0.1", # "jmespath:" queries
   "jsonpath>=0.82.2", # "$." queries
 ]
 
+[project.urls]
+Repository = "https://github.com/derafu/selector-python"
+Issues = "https://github.com/derafu/selector-python/issues"
+
 [dependency-groups]
-# Development tools (lint, types and tests):
+# Documentation tools: `pip install --group docs`
+docs = [
+  "sphinx==9.2.0",
+  "sphinx-rtd-theme==3.1.0",
+  "types-docutils==0.23.0.20261107", # types for docs/conf.py
+]
+# Development tools (lint, types, tests, packaging and documentation):
 # `pip install --group dev`
 dev = [
+  { include-group = "docs" },
   # same versions the projects use, to test the library against them
   "jmespath==1.0.1",
+  # build and check the distributions uploaded to PyPI
+  "build==1.6.1",
   "jsonpath==0.82.2",
   "mypy==2.4.0",
   "pyright==1.1.414",
   "pytest==9.2.0",
   "ruff==0.16.3",
+  "twine==7.0.0",
   "types-jmespath==1.1.0.20260724",
 ]
 
@@ -73,6 +100,7 @@ select = [
   "FURB", # refurb: modern idioms
   "PGH",  # pygrep-hooks (forbids blanket ignores)
   "RUF",  # Ruff-specific rules
+  "FBT",  # flake8-boolean-trap: boolean flags are keyword-only
   "INP",  # flake8-no-pep420: no implicit namespace packages
   "PYI",  # flake8-pyi: type stubs
   # preview rules, enabled one by one (explicit-preview-rules)
@@ -81,11 +109,12 @@ select = [
 ]
 ignore = [
   # Docstring style: Ruff cannot enforce both rules of each pair.
-  # - D203 (blank line before a class docstring) conflicts with
-  #   `ruff format`, which removes that line: its opposite, D211, is used.
+  # - D211 is dropped in favor of D203 (blank line before a class
+  #   docstring). The project does not use `ruff format`, which would
+  #   remove that line.
   # - D212 is dropped in favor of D213 (summary on the second line), the
   #   docstring style of the library.
-  "D203",
+  "D211",
   "D212",
 ]
 
@@ -101,20 +130,18 @@ max-args = 10
 max-branches = 25
 max-statements = 60
 
-[tool.ruff.format]
-quote-style = "single"
 
 [tool.mypy]
 python_version = "3.14"
 strict = true
 # methods that override a parent method must use @override
 enable_error_code = ["explicit-override"]
-files = ["src", "tests"]
+files = ["src", "tests", "docs"]
 # own type stubs for jsonpath, which ships without types
 mypy_path = "typings"
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "docs"]
 exclude = ["**/__pycache__", "build", "dist", "venv"]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
