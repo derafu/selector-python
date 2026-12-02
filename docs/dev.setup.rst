@@ -21,7 +21,8 @@ Commands
 Command               Description
 ====================  ===========================================================
 ``make check``        Runs every check: ``make lint``, ``make typecheck`` and
-                      ``make test``. CI runs it on every push and pull request.
+                      ``make test``. CI runs it on Python 3.14 and 3.15 on
+                      every push and pull request.
 ``make lint``         Ruff (lint).
 ``make typecheck``    mypy and pyright, both in strict mode.
 ``make test``         pytest.

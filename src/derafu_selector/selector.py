@@ -105,7 +105,7 @@ class NotIterableError(TypeError):
 
 
 @dataclass(frozen=True)
-class _Texto:
+class _Text:
 
     """Literal (quoted) string of a selector."""
 
@@ -115,22 +115,22 @@ class _Texto:
 @dataclass(frozen=True)
 class _Selector:
 
-    """Selector in parentheses; ``tipo`` is ``if`` for a ternary IF."""
+    """Selector in parentheses; ``kind`` is ``if`` for a ternary IF."""
 
     selector_id: str
-    tipo: Literal['selector', 'if']
+    kind: Literal['selector', 'if']
 
 
 @dataclass(frozen=True)
-class _OperadorO:
+class _OrOperator:
 
     """``||`` operator between selector parts."""
 
 
-type _Parte = _Texto | _Selector | _OperadorO
+type _Part = _Text | _Selector | _OrOperator
 
 # ternary IF comparisons, which are done between strings
-_COMPARACIONES: dict[str, Callable[[str, str], bool]] = {
+_COMPARISONS: dict[str, Callable[[str, str], bool]] = {
     '=': operator.eq,
     '==': operator.eq,
     '!=': operator.ne,
@@ -146,76 +146,76 @@ _COMPARACIONES: dict[str, Callable[[str, str], bool]] = {
 # -----------------------------------------------------------------------------
 
 
-def _es_dict(valor: object) -> TypeIs[dict[object, object]]:
+def _is_dict(value: object) -> TypeIs[dict[object, object]]:
     """
     Tell whether a value is a ``dict``.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``dict``.
     :rtype: bool
     """
-    return isinstance(valor, dict)
+    return isinstance(value, dict)
 
 
-def _es_mapeo(valor: object) -> TypeIs[Mapping[object, object]]:
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
     """
     Tell whether a value is a dictionary (or a mapping) that can be read.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``Mapping``.
     :rtype: bool
     """
-    return isinstance(valor, Mapping)
+    return isinstance(value, Mapping)
 
 
-def _es_mapeo_modificable(
-    valor: object,
+def _is_mutable_mapping(
+    value: object,
 ) -> TypeIs[MutableMapping[object, object]]:
     """
     Tell whether a value is a dictionary (or a mapping) that can be changed.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``MutableMapping``.
     :rtype: bool
     """
-    return isinstance(valor, MutableMapping)
+    return isinstance(value, MutableMapping)
 
 
-def _es_lista(valor: object) -> TypeIs[list[object]]:
+def _is_list(value: object) -> TypeIs[list[object]]:
     """
     Tell whether a value is a list.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``list``.
     :rtype: bool
     """
-    return isinstance(valor, list)
+    return isinstance(value, list)
 
 
-def _es_iterable(valor: object) -> TypeIs[Iterable[object]]:
+def _is_iterable(value: object) -> TypeIs[Iterable[object]]:
     """
     Tell whether a value can be iterated.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is an ``Iterable``.
     :rtype: bool
     """
-    return isinstance(valor, Iterable)
+    return isinstance(value, Iterable)
 
 
-def _get(diccionario: object, llave: str, defecto: object = None) -> object:
+def _get(mapping: object, key: str, default: object = None) -> object:
     """
     Read a key from a dictionary, like ``dict.get()``.
 
-    :param diccionario: Dictionary to read from.
-    :param llave: Key to read.
-    :param defecto: Value returned if the key does not exist.
-    :return: Value of the key or ``defecto``.
-    :raises NotADictionaryError: If ``diccionario`` is not a dictionary.
+    :param mapping: Dictionary to read from.
+    :param key: Key to read.
+    :param default: Value returned if the key does not exist.
+    :return: Value of the key or ``default``.
+    :raises NotADictionaryError: If ``mapping`` is not a dictionary.
     """
-    if not _es_mapeo(diccionario):
-        raise NotADictionaryError(diccionario)
-    return diccionario.get(llave, defecto)
+    if not _is_mapping(mapping):
+        raise NotADictionaryError(mapping)
+    return mapping.get(key, default)
 
 
 # -----------------------------------------------------------------------------
@@ -311,17 +311,17 @@ def _selector_write(
     """
     parts = selector_id.split('.')
     n_parts = len(parts)
-    destino = dictionary
+    target = dictionary
     for i, part in enumerate(parts):
         if i == n_parts - 1:
-            if not _es_mapeo_modificable(destino):
-                raise NotAssignableError(destino)
-            destino[part] = value
+            if not _is_mutable_mapping(target):
+                raise NotAssignableError(target)
+            target[part] = value
         else:
             # if the key does not exist, a new dictionary is created in it
-            if not _es_mapeo_modificable(destino):
-                raise NotADictionaryError(destino)
-            destino = destino.setdefault(part, {})
+            if not _is_mutable_mapping(target):
+                raise NotADictionaryError(target)
+            target = target.setdefault(part, {})
 
 
 def _selector_read_all(dictionary: object, selector_id: str) -> object:
@@ -340,14 +340,14 @@ def _selector_read_all(dictionary: object, selector_id: str) -> object:
     if len(parts) == 1:
         part = parts[0]
         if isinstance(part, _Selector):
-            if part.tipo == 'if' or '||' not in part.selector_id:
+            if part.kind == 'if' or '||' not in part.selector_id:
                 return _selector_read(dictionary, part.selector_id)
-        elif isinstance(part, _Texto):
+        elif isinstance(part, _Text):
             return part.value
     # process several parts or the presence of an OR operator
     final_value: object = None
     for part in parts:
-        if isinstance(part, _Texto):
+        if isinstance(part, _Text):
             final_value = _concatenate_values(final_value, part.value)
         elif isinstance(part, _Selector):
             # look for possible OR operators and process them
@@ -386,7 +386,7 @@ def _concatenate_values(current_value: object, new_value: object) -> object:
     return str(current_value) + str(new_value)
 
 
-def _selector_id_get_parts(selector_id: str) -> list[_Parte]:
+def _selector_id_get_parts(selector_id: str) -> list[_Part]:
     """
     Split a selector into strings, selectors in parentheses and ``||``.
 
@@ -394,7 +394,7 @@ def _selector_id_get_parts(selector_id: str) -> list[_Parte]:
     :return: Parts of the selector, in order.
     :rtype: list
     """
-    values: list[_Parte] = []
+    values: list[_Part] = []
     start_index = 0
     in_selector = False
     in_string = False
@@ -417,7 +417,7 @@ def _selector_id_get_parts(selector_id: str) -> list[_Parte]:
         elif char == '"' and not in_selector:
             in_string = not in_string
             if not in_string:
-                values.append(_Texto(selector_id[start_index + 1 : index]))
+                values.append(_Text(selector_id[start_index + 1 : index]))
                 start_index = index + 1
         elif (
             char == '|'
@@ -427,7 +427,7 @@ def _selector_id_get_parts(selector_id: str) -> list[_Parte]:
             and not in_selector
             and depth == 0
         ):
-            values.append(_OperadorO())
+            values.append(_OrOperator())
             start_index = index + 2
     return values
 
@@ -450,10 +450,10 @@ def _selector_read(dictionary: object, selector_id: str) -> object:
     # literal string: returned without quotes
     if selector_id.startswith('"') and selector_id.endswith('"'):
         return selector_id.strip('"')
-    return _selector_read_tipo(dictionary, selector_id)
+    return _selector_read_kind(dictionary, selector_id)
 
 
-def _selector_read_tipo(dictionary: object, selector_id: str) -> object:
+def _selector_read_kind(dictionary: object, selector_id: str) -> object:
     """
     Detect the type of a selector and read it.
 
@@ -462,48 +462,48 @@ def _selector_read_tipo(dictionary: object, selector_id: str) -> object:
     :return: Value read, or None if the selector matches no type.
     """
     part, _, next_id = selector_id.partition('.')
-    resultado: object = None
+    result: object = None
     # simple selector: value of a key
     if match := re.fullmatch(r'^(\w+)$', part):
-        resultado = _selector_read_simple(dictionary, match.group(1), next_id)
+        result = _selector_read_simple(dictionary, match.group(1), next_id)
     # dependent selector: value in a list of dictionaries matched by another
     # key
     elif match := re.fullmatch(r'^(\w+)\[(\w+)=([\w\s\-]+):(\w+)\]$', part):
-        llave, llave_requerida, valor_requerido, llave_dependiente = (
+        key, required_key, required_value, dependent_key = (
             match.groups()
         )
-        resultado = _selector_read_dependent(
+        result = _selector_read_dependent(
             dictionary,
-            llave,
-            llave_requerida,
-            valor_requerido,
-            llave_dependiente,
+            key,
+            required_key,
+            required_value,
+            dependent_key,
             next_id,
         )
     # list selector: element of a list in a key
     elif match := re.fullmatch(r'^(\w+)\[(\d+)\]$', part):
-        llave, indice = match.groups()
-        resultado = _selector_read_array(dictionary, llave, indice, next_id)
+        key, index = match.groups()
+        result = _selector_read_array(dictionary, key, index, next_id)
     # ternary IF
     elif match := re.fullmatch(
         r'\((.+?)\)\s*(\S+)\s*\"(.*?)\"\s*\?\s*\((.+?)\)\s*:\s*\((.+?)\)',
         selector_id,
     ):
-        condicion, operador, valor, si_verdadero, si_falso = match.groups()
-        resultado = _selector_read_if(
-            dictionary, condicion, operador, valor, si_verdadero, si_falso
+        condition, operator_name, value, if_true, if_false = match.groups()
+        result = _selector_read_if(
+            dictionary, condition, operator_name, value, if_true, if_false
         )
     # JSONPath expression
     elif selector_id.startswith('$.'):
-        resultado = _selector_read_jsonpath(dictionary, selector_id)
+        result = _selector_read_jsonpath(dictionary, selector_id)
     # JMESPath expression
     elif selector_id.startswith('jmespath:'):
-        resultado = _selector_read_jmespath(dictionary, selector_id)
+        result = _selector_read_jmespath(dictionary, selector_id)
     # if it matches no type, the requested selector could not be processed
-    return resultado
+    return result
 
 
-def _seguir_leyendo(value: object, next_id: str) -> object:
+def _continue_reading(value: object, next_id: str) -> object:
     """
     Keep reading inside a value if it is a dictionary and selector remains.
 
@@ -513,7 +513,7 @@ def _seguir_leyendo(value: object, next_id: str) -> object:
     """
     return (
         _selector_read(value, next_id)
-        if _es_dict(value) and next_id
+        if _is_dict(value) and next_id
         else value
     )
 
@@ -529,7 +529,7 @@ def _selector_read_simple(
     :param next_id: Rest of the selector.
     :return: Value read.
     """
-    return _seguir_leyendo(_get(dictionary, key), next_id)
+    return _continue_reading(_get(dictionary, key), next_id)
 
 
 def _selector_read_dependent(
@@ -553,13 +553,13 @@ def _selector_read_dependent(
     :raises NotIterableError: If the key does not hold a list.
     """
     array_list = _get(dictionary, dictionary_key, [])
-    if not _es_iterable(array_list):
+    if not _is_iterable(array_list):
         raise NotIterableError(array_list)
     for element in array_list:
         if str(_get(element, required_key)) == str(required_value) and (
-            _es_mapeo(element) and dependent_key in element
+            _is_mapping(element) and dependent_key in element
         ):
-            return _seguir_leyendo(element[dependent_key], next_id)
+            return _continue_reading(element[dependent_key], next_id)
     return None
 
 
@@ -577,15 +577,15 @@ def _selector_read_array(
         exist.
     """
     array = _get(dictionary, array_key, [])
-    if _es_lista(array) and len(array) > int(array_index):
-        return _seguir_leyendo(array[int(array_index)], next_id)
+    if _is_list(array) and len(array) > int(array_index):
+        return _continue_reading(array[int(array_index)], next_id)
     return None
 
 
 def _selector_read_if(
     dictionary: object,
     condition_selector: str,
-    operador: str,
+    operator_name: str,
     value: str,
     true_selector: str,
     false_selector: str,
@@ -595,7 +595,7 @@ def _selector_read_if(
 
     :param dictionary: Dictionary to read from.
     :param condition_selector: Selector of the condition value.
-    :param operador: Operator of the condition.
+    :param operator_name: Operator of the condition.
     :param value: Value compared against.
     :param true_selector: Selector read if the condition holds.
     :param false_selector: Selector read if it does not.
@@ -604,7 +604,7 @@ def _selector_read_if(
     condition_value = _selector_read_all(dictionary, condition_selector)
     try:
         true_or_false = _if_evaluate_condition(
-            condition_value, operador.strip(), value.strip('"')
+            condition_value, operator_name.strip(), value.strip('"')
         )
     except ValueError:
         return None
@@ -614,7 +614,7 @@ def _selector_read_if(
 
 
 def _if_evaluate_condition(
-    value_a: object, operador: str, value_b: str
+    value_a: object, operator_name: str, value_b: str
 ) -> bool:
     """
     Evaluate the condition of a ternary IF.
@@ -622,7 +622,7 @@ def _if_evaluate_condition(
     Comparisons (``=``, ``>``, etc.) are done between strings.
 
     :param value_a: Value read with the condition selector.
-    :param operador: Operator.
+    :param operator_name: Operator.
     :param value_b: Value compared against.
     :return: Result of the condition.
     :rtype: bool
@@ -632,24 +632,24 @@ def _if_evaluate_condition(
         ``None`` or ``not None``).
     :raises ValueError: If ``length`` receives a length that is not a number.
     """
-    comparacion = _COMPARACIONES.get(operador)
-    if comparacion is not None:
-        return comparacion(str(value_a), str(value_b))
+    comparison = _COMPARISONS.get(operator_name)
+    if comparison is not None:
+        return comparison(str(value_a), str(value_b))
     # contains (for lists and strings)
-    if operador == 'contains':
-        if _es_lista(value_a):
+    if operator_name == 'contains':
+        if _is_list(value_a):
             return value_b in [str(item) for item in value_a]
         return value_b in str(value_a)
     # length (for strings and lists)
-    if operador == 'length' and (
-        _es_lista(value_a) or isinstance(value_a, str)
+    if operator_name == 'length' and (
+        _is_list(value_a) or isinstance(value_a, str)
     ):
         return len(value_a) == int(value_b)
     # "is" operator: "None" or "not None"
-    if operador == 'is' and value_b in {'None', 'not None'}:
+    if operator_name == 'is' and value_b in {'None', 'not None'}:
         return (value_a is None) == (value_b == 'None')
     # unsupported operator (or not applicable to the value)
-    raise UnsupportedOperatorError(operador)
+    raise UnsupportedOperatorError(operator_name)
 
 
 def _selector_read_jsonpath(dictionary: object, query: str) -> object:
@@ -680,11 +680,11 @@ def _selector_read_jmespath(dictionary: object, query: str) -> object:
     :return: Value read; if there is a single result, that value; if there
         are no results, None.
     """
-    resultado: object = jmespath.search(
+    result: object = jmespath.search(
         query.replace('jmespath:', '', 1), dictionary
     )
-    if resultado is None or (_es_lista(resultado) and not resultado):
+    if result is None or (_is_list(result) and not result):
         return None
-    if _es_lista(resultado) and len(resultado) == 1:
-        return resultado[0]
-    return resultado
+    if _is_list(result) and len(result) == 1:
+        return result[0]
+    return result

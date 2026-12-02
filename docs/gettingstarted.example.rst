@@ -20,7 +20,7 @@ mapping are where the value is written, using the same selector syntax:
         'receiver.name': 'customer.name',
         'receiver.tax_id': 'customer.tax_id',
         'receiver.email': 'customer.email||"no-reply@example.com"',
-        'receiver.activity': 'meta[key=giro:value]',
+        'receiver.activity': 'meta[key=activity:value]',
         'reference': '"Order #"(id)',
         'delivery': '((shipping.method) = "pickup" ? ("Pickup") : ("Delivery"))',
         'skus': '$.items[*].sku',

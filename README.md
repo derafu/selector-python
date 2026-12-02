@@ -3,7 +3,7 @@
 Read and write dictionaries using selectors. The library does not depend on
 Django.
 
-Requires Python 3.14.
+Requires Python 3.14 or newer; tested on 3.14 and 3.15.
 
 ## Installation
 
@@ -16,11 +16,11 @@ pip install derafu-selector
 ```python
 from derafu_selector import selector
 
-data = {'emisor': {'rut': 76192083, 'nombre': 'ACME'}, 'tipo': 33}
+data = {'issuer': {'tax_id': 76192083, 'name': 'ACME'}, 'type': 33}
 
-selector(data, 'emisor.rut')                  # 76192083
-selector(data, 'emisor.giro||"no activity"')  # 'no activity'
-selector(data, 'emisor.giro', 'Services')     # True: writes the value
+selector(data, 'issuer.tax_id')                   # 76192083
+selector(data, 'issuer.activity||"no activity"')  # 'no activity'
+selector(data, 'issuer.activity', 'Services')     # True: writes the value
 ```
 
 Without `value` it reads: it returns the value, or `None` if it could not be

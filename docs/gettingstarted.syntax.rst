@@ -14,8 +14,8 @@ All the examples on this page read from this dictionary:
             {'sku': 'B-7', 'name': 'Mouse', 'qty': 1, 'price': 8000},
         ],
         'meta': [
-            {'key': 'giro', 'value': 'Software'},
-            {'key': 'comuna', 'value': 'Santiago'},
+            {'key': 'activity', 'value': 'Software'},
+            {'key': 'city', 'value': 'Santiago'},
         ],
         'tags': ['vip', 'b2b'],
     }
@@ -55,7 +55,7 @@ Lookup in a list of dictionaries
 
 .. code-block:: python
 
-    selector(order, 'meta[key=giro:value]')   # 'Software'
+    selector(order, 'meta[key=activity:value]')   # 'Software'
     selector(order, 'meta[key=foo:value]')    # None: no element matches
 
 ``value`` is compared as text and may contain letters, digits, ``_``,

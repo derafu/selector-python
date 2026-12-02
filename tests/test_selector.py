@@ -12,7 +12,7 @@ from derafu_selector import (
     selector,
 )
 
-DATOS: dict[str, object] = {
+DATA: dict[str, object] = {
     'zero': 0,
     'k_simple': 'v_simple',
     'k_nested1': {'k_nested2': 'v_nested'},
@@ -20,12 +20,12 @@ DATOS: dict[str, object] = {
     'array': [1, 2, 3],
     'nested_array': {'array': [1, 2, 3]},
     'mixed': [
-        {'key': 10, 'value': 'hola'},
-        {'key': 20, 'value': 'mundo'},
-        {'key': 30, 'value': 'chao'},
+        {'key': 10, 'value': 'hello'},
+        {'key': 20, 'value': 'world'},
+        {'key': 30, 'value': 'bye'},
     ],
-    'nested_mixed': {'mixed': [{'key': 10, 'value': 'hola'}]},
-    'mixed_with_childs': [{'key': 20, 'child': {'value': 'hijo'}}],
+    'nested_mixed': {'mixed': [{'key': 10, 'value': 'hello'}]},
+    'mixed_with_childs': [{'key': 20, 'child': {'value': 'child'}}],
     'mixed_dash': [{'key': 'key-1', 'value': 'value-1'}],
     'selector_or': {'k1': None, 'k2': '', 'k3': 'v3', 'k4': 'v4'},
     'complex_dict': {
@@ -43,7 +43,7 @@ DATOS: dict[str, object] = {
     'list_with_mixed_types': ['text', 123, True, None],
 }
 
-LECTURAS: dict[str, object] = {
+READS: dict[str, object] = {
     # without OR
     'zero': 0,
     'k_simple': 'v_simple',
@@ -54,11 +54,11 @@ LECTURAS: dict[str, object] = {
     'nested_array.array[2]': 3,
     'nested_array.array2[2]': None,
     'nested_array.array[0]': 1,
-    'mixed[key=20:value]': 'mundo',
+    'mixed[key=20:value]': 'world',
     'mixed2[key=20:value]': None,
     'mixed_dash[key=key-1:value]': 'value-1',
-    'nested_mixed.mixed[key=10:value]': 'hola',
-    'mixed_with_childs[key=20:child].value': 'hijo',
+    'nested_mixed.mixed[key=10:value]': 'hello',
+    'mixed_with_childs[key=20:child].value': 'child',
     '(k_simple)': 'v_simple',
     '"k_simple"': 'k_simple',
     '(k_simple)(k_simple)': 'v_simplev_simple',
@@ -69,25 +69,25 @@ LECTURAS: dict[str, object] = {
     '"k_simple"(k_simple)(k_simple)': 'k_simplev_simplev_simple',
     '"k_simple"(k_simple)"k_simple"': 'k_simplev_simplek_simple',
     '(k_simple)"k_simple"(k_simple)': 'v_simplek_simplev_simple',
-    '"Forma de pago: "(k_nested1.k_nested2)': 'Forma de pago: v_nested',
+    '"Payment method: "(k_nested1.k_nested2)': 'Payment method: v_nested',
     (
-        '"Forma de pago: "(k_nested1.k_nested2)" / checkout_id: "'
+        '"Payment method: "(k_nested1.k_nested2)" / checkout_id: "'
         '(mixed_with_childs[key=20:child].value)'
-    ): 'Forma de pago: v_nested / checkout_id: hijo',
+    ): 'Payment method: v_nested / checkout_id: child',
     # with OR
     'k_empty||k_simple': 'v_simple',
-    'k_empty||"cadena literal"': 'cadena literal',
-    '"val: "(k_simple)||" y "(k_nested1.k_nested2)': 'val: v_simple',
+    'k_empty||"literal string"': 'literal string',
+    '"val: "(k_simple)||" and "(k_nested1.k_nested2)': 'val: v_simple',
     'selector_or.k1||selector_or.k2||selector_or.k3': 'v3',
-    '"Hola"||"Mundo"': 'Hola',
-    '"Hola"||k_simple': 'Hola',
-    'k_simple||"Hola"': 'v_simple',
-    '"Valor: "(k_simple||"Sin valor")': 'Valor: v_simple',
-    '"Valor: "(k_simple_bad||"Sin valor")': 'Valor: Sin valor',
-    '"Valor: "(k_simple||"Sin valor")||"Valor por defecto"': (
-        'Valor: v_simple'
+    '"Hello"||"World"': 'Hello',
+    '"Hello"||k_simple': 'Hello',
+    'k_simple||"Hello"': 'v_simple',
+    '"Value: "(k_simple||"No value")': 'Value: v_simple',
+    '"Value: "(k_simple_bad||"No value")': 'Value: No value',
+    '"Value: "(k_simple||"No value")||"Default value"': (
+        'Value: v_simple'
     ),
-    '(k_simple_bad||"")||"Valor por defecto"': 'Valor por defecto',
+    '(k_simple_bad||"")||"Default value"': 'Default value',
     # with ternary IF
     '((k_simple) = "v_simple" ? (k_nested1.k_nested2) : (array[1]))': (
         'v_nested'
@@ -101,17 +101,17 @@ LECTURAS: dict[str, object] = {
     '((array[1]) < "2" ? (nested_array.array[0]) : (nested_array.array[2]))': (
         3
     ),
-    '((mixed_with_childs[key=20:child].value) == "hijo" ? ("V") : ("F"))': (
+    '((mixed_with_childs[key=20:child].value) == "child" ? ("V") : ("F"))': (
         'V'
     ),
-    '((array) contains "2" ? ("Sí") : ("No"))': 'Sí',
-    '((k_simple) contains "simple" ? ("Sí") : ("No"))': 'Sí',
-    '((array) length "3" ? ("Sí") : ("No"))': 'Sí',
-    '((k_simple) length "8" ? ("Sí") : ("No"))': 'Sí',
-    '((k_nested1.k_nested2) length "7" ? ("Sí") : ("No"))': 'No',
+    '((array) contains "2" ? ("Yes") : ("No"))': 'Yes',
+    '((k_simple) contains "simple" ? ("Yes") : ("No"))': 'Yes',
+    '((array) length "3" ? ("Yes") : ("No"))': 'Yes',
+    '((k_simple) length "8" ? ("Yes") : ("No"))': 'Yes',
+    '((k_nested1.k_nested2) length "7" ? ("Yes") : ("No"))': 'No',
     (
-        '((k_empty||"cadena literal") = "cadena literal" ? ("String") : '
-        '("Valor de k_empty"))'
+        '((k_empty||"literal string") = "literal string" ? ("String") : '
+        '("Value of k_empty"))'
     ): 'String',
     # nested dictionaries and lists of dictionaries
     'complex_dict.nested.key1': 'value1',
@@ -142,15 +142,15 @@ LECTURAS: dict[str, object] = {
     'empty_string||"EMPTY"': 'EMPTY',
     'false_value||"FALSE"': False,
     (
-        '((null_value) is "None" ? ("null_value es null") : '
-        '("null_value no es null"))'
-    ): 'null_value es null',
-    '((numeric_value) > "41" ? ("Mayor a 41") : ("Menor o igual a 41"))': (
-        'Mayor a 41'
+        '((null_value) is "None" ? ("null_value is null") : '
+        '("null_value is not null"))'
+    ): 'null_value is null',
+    '((numeric_value) > "41" ? ("Greater than 41") : ("At most 41"))': (
+        'Greater than 41'
     ),
-    '((bool_value) == "True" ? ("Verdadero") : ("Falso"))': 'Verdadero',
-    '((empty_string) == "" ? ("Cadena vacía") : ("Cadena no vacía"))': (
-        'Cadena vacía'
+    '((bool_value) == "True" ? ("Yes") : ("No"))': 'Yes',
+    '((empty_string) == "" ? ("Empty string") : ("Non-empty string"))': (
+        'Empty string'
     ),
     'list_with_mixed_types[0]': 'text',
     'list_with_mixed_types[1]': 123,
@@ -161,69 +161,69 @@ LECTURAS: dict[str, object] = {
     '$.k_nested1.k_nested2': 'v_nested',
     '$.array[1]': 2,
     '$.nested_array.array[2]': 3,
-    '$.mixed[?(@.key == 20)].value': 'mundo',
+    '$.mixed[?(@.key == 20)].value': 'world',
     '$.mixed[?(@.key == 999)]': None,
     '$.array[*]': [1, 2, 3],
-    '$.mixed[?(@.key > 15)].value': ['mundo', 'chao'],
-    '$.mixed_with_childs[?(@.key == 20)].child.value': 'hijo',
+    '$.mixed[?(@.key > 15)].value': ['world', 'bye'],
+    '$.mixed_with_childs[?(@.key == 20)].child.value': 'child',
     '$.bool_value': True,
     '"k_simple: "($.k_simple)': 'k_simple: v_simple',
     '($.k_simple_bad)||($.k_simple)': 'v_simple',
-    '($.k_simple_bad)||"Valor por defecto"': 'Valor por defecto',
+    '($.k_simple_bad)||"Default value"': 'Default value',
     '((($.k_simple_bad)||($.k_simple)) == "v_simple" ? ("V") : ("F")))': 'V',
     '"array[0]: "($.array[0])': 'array[0]: 1',
-    '"Elementos > 1 en array: " + str($.array[?(@ > 1)])': (
-        'Elementos > 1 en array: [2, 3]'
+    '"Elements > 1 in array: " + str($.array[?(@ > 1)])': (
+        'Elements > 1 in array: [2, 3]'
     ),
     '"nested_array.array[2]: "($.nested_array.array[2])': (
         'nested_array.array[2]: 3'
     ),
     '"mixed[key=20:value]: "($.mixed[?(@.key == 20)].value)': (
-        'mixed[key=20:value]: mundo'
+        'mixed[key=20:value]: world'
     ),
-    '"Primer valor en mixed: "($.mixed[0].value)': (
-        'Primer valor en mixed: hola'
+    '"First value in mixed: "($.mixed[0].value)': (
+        'First value in mixed: hello'
     ),
     (
-        '"Valor anidado y primer valor de array: "($.k_nested1.k_nested2)'
-        '" y "($.array[0])'
-    ): 'Valor anidado y primer valor de array: v_nested y 1',
+        '"Nested value and first value of array: "($.k_nested1.k_nested2)'
+        '" and "($.array[0])'
+    ): 'Nested value and first value of array: v_nested and 1',
     # JMESPath
     'jmespath:k_simple': 'v_simple',
     'jmespath:k_nested1.k_nested2': 'v_nested',
     'jmespath:array[1]': 2,
     'jmespath:nested_array.array[2]': 3,
-    'jmespath:mixed[?key == `20`].value': 'mundo',
+    'jmespath:mixed[?key == `20`].value': 'world',
     'jmespath:mixed[?key == `999`]': None,
     'jmespath:array[*]': [1, 2, 3],
-    'jmespath:mixed[?key > `15`].value': ['mundo', 'chao'],
-    'jmespath:mixed_with_childs[?key == `20`].child.value': 'hijo',
+    'jmespath:mixed[?key > `15`].value': ['world', 'bye'],
+    'jmespath:mixed_with_childs[?key == `20`].child.value': 'child',
     'jmespath:bool_value': True,
     '"k_simple: "(jmespath:k_simple)': 'k_simple: v_simple',
     'jmespath:k_simple_bad||jmespath:k_simple': 'v_simple',
-    'jmespath:k_simple_bad||"Valor por defecto"': 'Valor por defecto',
+    'jmespath:k_simple_bad||"Default value"': 'Default value',
     (
         '((jmespath:k_simple_bad||jmespath:k_simple) == "v_simple" ? ("V") : '
         '("F")))'
     ): 'V',
     '"array[0]: "(jmespath:array[0])': 'array[0]: 1',
-    '"Elementos > 1 en array: "(jmespath:array[? @ > `1`])': (
-        'Elementos > 1 en array: [2, 3]'
+    '"Elements > 1 in array: "(jmespath:array[? @ > `1`])': (
+        'Elements > 1 in array: [2, 3]'
     ),
     '"mixed[key=20:value]: "(jmespath:mixed[?key == `20`].value)': (
-        'mixed[key=20:value]: mundo'
+        'mixed[key=20:value]: world'
     ),
     (
-        '"Valor anidado y primer valor de array: "'
-        '(jmespath:k_nested1.k_nested2)" y "(jmespath:array[0])'
-    ): 'Valor anidado y primer valor de array: v_nested y 1',
+        '"Nested value and first value of array: "'
+        '(jmespath:k_nested1.k_nested2)" and "(jmespath:array[0])'
+    ): 'Nested value and first value of array: v_nested and 1',
 }
 
 
-@pytest.mark.parametrize(('selector_id', 'esperado'), LECTURAS.items())
-def test_lectura(selector_id: str, esperado: object) -> None:
+@pytest.mark.parametrize(('selector_id', 'expected'), READS.items())
+def test_read(selector_id: str, expected: object) -> None:
     """Each selector returns the expected value (in debug mode)."""
-    assert selector(DATOS, selector_id, debug=True) == esperado
+    assert selector(DATA, selector_id, debug=True) == expected
 
 
 def test_flags_are_keyword_only() -> None:
@@ -235,80 +235,82 @@ def test_flags_are_keyword_only() -> None:
 
 def test_selector_none() -> None:
     """Without a selector, None is returned without reading or writing."""
-    datos: dict[str, object] = {}
-    assert selector(datos, None) is None
-    assert selector(datos, None, 'valor') is None
-    assert datos == {}
+    data: dict[str, object] = {}
+    assert selector(data, None) is None
+    assert selector(data, None, 'value') is None
+    assert data == {}
 
 
-def test_escritura_crea_llaves_intermedias() -> None:
+def test_write_creates_intermediate_keys() -> None:
     """Writing to a path creates the intermediate dictionaries."""
-    datos: dict[str, object] = {}
-    assert selector(datos, 'new.key', 123, debug=True) is True
-    assert selector(datos, 'new.key2', 'value', debug=True) is True
-    assert datos == {'new': {'key': 123, 'key2': 'value'}}
+    data: dict[str, object] = {}
+    assert selector(data, 'new.key', 123, debug=True) is True
+    assert selector(data, 'new.key2', 'value', debug=True) is True
+    assert data == {'new': {'key': 123, 'key2': 'value'}}
 
 
-def test_escritura_forzada_de_none() -> None:
+def test_forced_write_of_none() -> None:
     """With ``force_write`` None is written (without it, it is a read)."""
-    datos: dict[str, object] = {'a': 1}
-    assert selector(datos, 'a', None, force_write=True) is True
-    assert datos == {'a': None}
+    data: dict[str, object] = {'a': 1}
+    assert selector(data, 'a', None, force_write=True) is True
+    assert data == {'a': None}
 
 
-def test_escritura_sobre_valor_que_no_es_diccionario() -> None:
+def test_write_on_non_dictionary_value() -> None:
     """Writing inside a value that is not a dictionary is not possible."""
-    datos: dict[str, object] = {'a': 'texto'}
-    assert selector(copy.deepcopy(datos), 'a.b', 1) is False
+    data: dict[str, object] = {'a': 'text'}
+    assert selector(copy.deepcopy(data), 'a.b', 1) is False
     with pytest.raises(NotAssignableError):
-        selector(copy.deepcopy(datos), 'a.b', 1, debug=True)
+        selector(copy.deepcopy(data), 'a.b', 1, debug=True)
     with pytest.raises(NotADictionaryError):
-        selector(copy.deepcopy(datos), 'a.b.c', 1, debug=True)
+        selector(copy.deepcopy(data), 'a.b.c', 1, debug=True)
 
 
-def test_lectura_de_algo_que_no_es_diccionario() -> None:
+def test_read_from_non_dictionary() -> None:
     """Reading from a non-dictionary returns None, or raises in debug."""
     assert selector([1, 2], 'a') is None
     with pytest.raises(AttributeError):
         selector([1, 2], 'a', debug=True)
 
 
-def test_lista_dependiente_que_no_es_lista() -> None:
+def test_dependent_lookup_on_non_list() -> None:
     """A dependent selector on a non-iterable value fails."""
     assert selector({'a': None}, 'a[b=1:c]') is None
     with pytest.raises(TypeError):
         selector({'a': None}, 'a[b=1:c]', debug=True)
 
 
-def test_if_con_operador_no_soportado() -> None:
+def test_if_with_unsupported_operator() -> None:
     """An IF with an unsupported or inapplicable operator returns None."""
-    assert selector(DATOS, '((k_simple) foo "x" ? ("a") : ("b"))') is None
-    assert selector(DATOS, '((zero) length "1" ? ("a") : ("b"))') is None
-    assert selector(DATOS, '((k_simple) is "algo" ? ("a") : ("b"))') is None
-    assert selector(DATOS, '((array) length "x" ? ("a") : ("b"))') is None
+    assert selector(DATA, '((k_simple) foo "x" ? ("a") : ("b"))') is None
+    assert selector(DATA, '((zero) length "1" ? ("a") : ("b"))') is None
+    assert (
+        selector(DATA, '((k_simple) is "something" ? ("a") : ("b"))') is None
+    )
+    assert selector(DATA, '((array) length "x" ? ("a") : ("b"))') is None
 
 
 def test_if_is_not_none() -> None:
     """The ``is`` operator supports ``not None``."""
-    resultado = selector(DATOS, '((zero) is "not None" ? ("sí") : ("no"))')
-    assert resultado == 'sí'
+    result = selector(DATA, '((zero) is "not None" ? ("yes") : ("no"))')
+    assert result == 'yes'
 
 
-def test_selector_vacio_entrega_el_diccionario() -> None:
+def test_empty_selector_returns_dictionary() -> None:
     """An empty selector in parentheses returns the whole dictionary."""
-    datos: dict[str, object] = {'a': 1}
-    assert selector(datos, '()') is datos
+    data: dict[str, object] = {'a': 1}
+    assert selector(data, '()') is data
 
 
-def test_jmespath_invalido() -> None:
+def test_invalid_jmespath() -> None:
     """An invalid JMESPath query returns None (or raises in debug)."""
-    assert selector(DATOS, 'jmespath:[') is None
+    assert selector(DATA, 'jmespath:[') is None
     with pytest.raises(ValueError, match='Incomplete expression'):
-        selector(DATOS, 'jmespath:[', debug=True)
+        selector(DATA, 'jmespath:[', debug=True)
 
 
-def test_lectura_sin_distinguir_mayusculas() -> None:
+def test_case_insensitive_read() -> None:
     """The case-insensitive read finds the key or returns None."""
-    datos = {'TeStKeY': 'TestValue'}
-    assert dictionary_read_case_insensitive(datos, 'testkey') == 'TestValue'
-    assert dictionary_read_case_insensitive(datos, 'unknown') is None
+    data = {'TeStKeY': 'TestValue'}
+    assert dictionary_read_case_insensitive(data, 'testkey') == 'TestValue'
+    assert dictionary_read_case_insensitive(data, 'unknown') is None

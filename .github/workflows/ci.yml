@@ -15,8 +15,10 @@ jobs:
     timeout-minutes: 10
 
     strategy:
+      # run every version even if one fails, to see all the results
+      fail-fast: false
       matrix:
-        python-version: ['3.14']
+        python-version: ['3.14', '3.15']
 
     steps:
       - name: Check out repository code

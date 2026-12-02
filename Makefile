@@ -21,9 +21,11 @@ install-dev: $(VENV_READY)
 lint: $(VENV_READY)
 	$(VENV)/bin/ruff check .
 
+# Both check against the venv interpreter, so each Python version (3.14 and
+# 3.15 in CI) is checked with its own rules.
 typecheck: $(VENV_READY)
 	$(VENV)/bin/mypy
-	$(VENV)/bin/pyright
+	$(VENV)/bin/pyright --pythonpath $(VENV)/bin/python
 
 test: $(VENV_READY)
 	$(VENV)/bin/pytest

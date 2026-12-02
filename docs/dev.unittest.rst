@@ -20,7 +20,7 @@ pytest from the environment:
 
 The tests in ``tests/test_selector.py`` cover:
 
-- ``test_lectura``: every form of the selector syntax (keys, lists,
+- ``test_read``: every form of the selector syntax (keys, lists,
   lookups, strings, alternatives, IF, JSONPath and JMESPath), one case per
   selector, run in debug mode.
 - Writing: creation of intermediate keys, ``force_write`` and writes on

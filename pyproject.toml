@@ -19,6 +19,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development :: Libraries :: Python Modules",
   "Topic :: Text Processing",
   "Typing :: Typed",
@@ -37,21 +38,23 @@ Issues = "https://github.com/derafu/selector-python/issues"
 docs = [
   "sphinx==9.2.0",
   "sphinx-rtd-theme==3.1.0",
-  "types-docutils==0.23.0.20261107", # types for docs/conf.py
+  # docutils 0.22 is the newest that sphinx-rtd-theme accepts (<0.23)
+  "docutils==0.22.4",
+  "types-docutils==0.22.3.20260724", # types for docs/conf.py
 ]
 # Development tools (lint, types, tests, packaging and documentation):
 # `pip install --group dev`
 dev = [
   { include-group = "docs" },
-  # same versions the projects use, to test the library against them
-  "jmespath==1.0.1",
+  # runtime dependencies at their newest version, to test against them
+  "jmespath==1.1.0",
+  "jsonpath==0.82.2",
   # build and check the distributions uploaded to PyPI
   "build==1.6.1",
-  "jsonpath==0.82.2",
-  "mypy==2.4.0",
+  "mypy==2.4.1",
   "pyright==1.1.414",
   "pytest==9.2.0",
-  "ruff==0.16.3",
+  "ruff==0.17.6",
   "twine==7.0.0",
   "types-jmespath==1.1.0.20260724",
 ]
@@ -66,7 +69,8 @@ derafu_selector = ["py.typed"]
 include = ["**/*.py", "**/*.pyi"]
 exclude = [".git", "__pycache__", "build", "dist", "venv"]
 line-length = 79
-target-version = "py314"
+# no target-version: Ruff takes the minimum version from requires-python, so
+# it never suggests syntax that the oldest supported Python cannot run
 respect-gitignore = true
 fix = false
 
@@ -132,7 +136,8 @@ max-statements = 60
 
 
 [tool.mypy]
-python_version = "3.14"
+# no python_version: mypy checks against the running interpreter, so each CI
+# job (3.14 and 3.15) checks its own version
 strict = true
 # methods that override a parent method must use @override
 enable_error_code = ["explicit-override"]
@@ -143,7 +148,8 @@ mypy_path = "typings"
 [tool.pyright]
 include = ["src", "tests", "docs"]
 exclude = ["**/__pycache__", "build", "dist", "venv"]
-pythonVersion = "3.14"
+# no pythonVersion: `make typecheck` passes the venv interpreter
+# (--pythonpath), so pyright checks against its version
 typeCheckingMode = "strict"
 # own type stubs for jsonpath (default stubPath: typings)
 venvPath = "."
