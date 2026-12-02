@@ -18,14 +18,14 @@ jobs:
       # run every version even if one fails, to see all the results
       fail-fast: false
       matrix:
-        python-version: ['3.14', '3.15']
+        python-version: ['3.13', '3.14', '3.15']
 
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 

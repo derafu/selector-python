@@ -5,6 +5,8 @@ All the examples on this page read from this dictionary:
 
 .. code-block:: python
 
+    from derafu_selector import selector
+
     order = {
         'id': 1042,
         'customer': {'name': 'ACME SpA', 'tax_id': '76192083-9', 'email': None},

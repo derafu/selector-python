@@ -1,8 +1,8 @@
 Installation and upgrade
 ========================
 
-derafu-selector requires Python 3.14 or newer; it is tested on Python 3.14
-and 3.15.
+derafu-selector requires Python 3.13 or newer; it is tested on Python 3.13,
+3.14 and 3.15.
 
 Install it in a virtual environment with pip:
 

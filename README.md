@@ -3,7 +3,7 @@
 Read and write dictionaries using selectors. The library does not depend on
 Django.
 
-Requires Python 3.14 or newer; tested on 3.14 and 3.15.
+Requires Python 3.13 or newer; tested on 3.13, 3.14 and 3.15.
 
 ## Installation
 
@@ -52,7 +52,7 @@ ignoring upper and lower case.
 ## Development
 
 ```sh
-make install-dev PYTHON=python3.14   # creates venv/ with the library and tools
+make install-dev PYTHON=python3.15   # creates venv/ with the library and tools
 make check                           # ruff, mypy, pyright and pytest
 make build                           # builds dist/ and checks it with twine
 make docs                            # builds the Sphinx docs in docs/_build/html

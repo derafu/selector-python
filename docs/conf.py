@@ -30,7 +30,8 @@ language = 'en'
 autodoc_member_order = 'bysource'
 
 # links to the Python documentation for standard library types
-intersphinx_mapping = {'python': ('https://docs.python.org/3.14', None)}
+# 'docs.python.org/3' is always the newest Python release
+intersphinx_mapping = {'python': ('https://docs.python.org/3', None)}
 
 # report every reference that cannot be resolved
 nitpicky = True

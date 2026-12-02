@@ -1,6 +1,7 @@
 .PHONY: install-dev lint typecheck test check build docs clean
 
-# Python used to create the environment (3.14): `make PYTHON=python3.14`.
+# Python used to create the environment (the newest, 3.15):
+# `make PYTHON=python3.15`.
 PYTHON ?= python3
 
 # Named "venv" because [tool.pyright] looks for the environment there.
@@ -21,7 +22,7 @@ install-dev: $(VENV_READY)
 lint: $(VENV_READY)
 	$(VENV)/bin/ruff check .
 
-# Both check against the venv interpreter, so each Python version (3.14 and
+# Both check against the venv interpreter, so each Python version (3.13 to
 # 3.15 in CI) is checked with its own rules.
 typecheck: $(VENV_READY)
 	$(VENV)/bin/mypy

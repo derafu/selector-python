@@ -1,14 +1,14 @@
 Development environment
 =======================
 
-Clone the repository and create the development environment with Python
-3.14:
+Clone the repository and create the development environment with the newest
+Python, 3.15 (any supported version works):
 
 .. code:: shell
 
     git clone https://github.com/derafu/selector-python.git
     cd selector-python
-    make install-dev PYTHON=python3.14
+    make install-dev PYTHON=python3.15
 
 ``make install-dev`` creates ``venv/`` with the library in editable mode and
 the development tools, pinned in the ``dev`` group of ``pyproject.toml``.
@@ -21,7 +21,7 @@ Commands
 Command               Description
 ====================  ===========================================================
 ``make check``        Runs every check: ``make lint``, ``make typecheck`` and
-                      ``make test``. CI runs it on Python 3.14 and 3.15 on
+                      ``make test``. CI runs it on Python 3.13, 3.14 and 3.15 on
                       every push and pull request.
 ``make lint``         Ruff (lint).
 ``make typecheck``    mypy and pyright, both in strict mode.
