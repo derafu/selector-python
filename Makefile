@@ -1,4 +1,4 @@
-.PHONY: install-dev lint typecheck test check build docs clean
+.PHONY: install-dev lint typecheck test check build upload docs clean
 
 # Python used to create the environment (the newest, 3.15):
 # `make PYTHON=python3.15`.
@@ -38,6 +38,11 @@ build: $(VENV_READY)
 	rm -rf dist
 	$(VENV)/bin/python -m build
 	$(VENV)/bin/twine check --strict dist/*
+
+# Publishes dist/ in PyPI (public). Credentials from ~/.pypirc or
+# TWINE_USERNAME/TWINE_PASSWORD.
+upload: build
+	$(VENV)/bin/twine upload dist/*
 
 # Builds the HTML documentation in docs/_build/html from scratch (so no
 # cached or deleted page hides a problem); any warning (including unresolved

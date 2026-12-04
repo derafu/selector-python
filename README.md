@@ -55,6 +55,7 @@ ignoring upper and lower case.
 make install-dev PYTHON=python3.15   # creates venv/ with the library and tools
 make check                           # ruff, mypy, pyright and pytest
 make build                           # builds dist/ and checks it with twine
+make upload                          # builds dist/ and publishes it on PyPI
 make docs                            # builds the Sphinx docs in docs/_build/html
 ```
 
